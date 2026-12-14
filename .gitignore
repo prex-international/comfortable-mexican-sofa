@@ -20,3 +20,4 @@ coverage/
 /storage
 db/cms_fixtures/test-site/
 .idea
+CLAUDE.md
