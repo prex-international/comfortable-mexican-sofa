@@ -185,6 +185,46 @@ class ContentParamsParserTest < ActiveSupport::TestCase
     ], PARSER.new(string).params
   end
 
+  def test_params_integer_as_hash_value
+    assert_equal [{ "width" => 100 }], PARSER.new("width: 100").params
+  end
+
+  def test_params_integer_in_list
+    assert_equal ["a", 1, "b"], PARSER.new("a, 1, b").params
+  end
+
+  def test_params_alphanumeric_starting_with_digits_stay_strings
+    assert_equal ["10px"],    PARSER.new("10px").params
+    assert_equal ["100x100"], PARSER.new("100x100").params
+  end
+
+  # A leading integer is consumed as a number, so a following ".", "/" or "-"
+  # is rejected. Use quotes to pass such values as strings.
+  def test_params_decimal_number_raises_error
+    error = assert_raises(PARSER::Error) { PARSER.new("1.5").params }
+    assert_equal "Unexpected char: .", error.message
+  end
+
+  def test_params_path_starting_with_digits_raises_error
+    error = assert_raises(PARSER::Error) { PARSER.new("2024/photo.jpg").params }
+    assert_equal "Unexpected char: /", error.message
+  end
+
+  def test_params_dashed_identifier_starting_with_digits_raises_error
+    error = assert_raises(PARSER::Error) { PARSER.new("123-abc").params }
+    assert_equal "Unexpected char: -", error.message
+  end
+
+  def test_params_number_like_values_in_hash_raise_error
+    error = assert_raises(PARSER::Error) { PARSER.new("version: 1.5, slug: 404-page").params }
+    assert_equal "Unexpected char: .", error.message
+  end
+
+  def test_params_quoted_number_like_values_stay_strings
+    assert_equal ["1.5", "2024/photo.jpg", { "slug" => "404-page" }],
+      PARSER.new("'1.5', \"2024/photo.jpg\", slug: '404-page'").params
+  end
+
   def test_params_with_erb_injection
     string = %q("a#{:a}", key: "va#{:l}ue") # rubocop:disable Lint/InterpolationCheck
     assert_equal ["a\#{:a}", { "key" => "va\#{:l}ue" }], PARSER.new(string).params

@@ -24,6 +24,7 @@ group :test do
   gem "coveralls_reborn",         "~> 0.28.0", require: false
   gem "diffy",                    "~> 3.2.0"
   gem "equivalent-xml",           "~> 0.6.0"
+  gem "minitest",                 "~> 5.27"
   gem "minitest-reporters",       "~> 1.6.1"
   gem "mocha",                    "~> 1.3.0", require: false
   gem "rails-controller-testing", "~> 1.0.2"
