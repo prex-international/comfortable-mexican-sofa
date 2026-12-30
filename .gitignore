@@ -20,3 +20,11 @@ coverage/
 /storage
 db/cms_fixtures/test-site/
 .idea
+CLAUDE.md
+
+# Dev container toolkit (devenv-init)
+.local
+.devcontainer
+CLAUDE.md
+.claude
+

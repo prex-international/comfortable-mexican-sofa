@@ -127,6 +127,38 @@ class FormBuilderTest < ActionView::TestCase
     assert_xml_equal expected, actual
   end
 
+  def test_fragment_field_for_date_with_content
+    tag = ComfortableMexicanSofa::Content::Tag::Date.new(context: @page, params: ["datetime"])
+    actual = @builder.fragment_field(tag, 123)
+    expected = <<~HTML
+      <div class="form-group row">
+        <label class="renderable-true col-form-label col-sm-2 text-sm-right" for="fragment-datetime">Datetime</label>
+        <div class="col-sm-10">
+          <input autocomplete="off" name="page[fragments_attributes][123][identifier]" type="hidden" value="datetime"/>
+          <input autocomplete="off" name="page[fragments_attributes][123][tag]" type="hidden" value="date"/>
+          <input class="form-control" data-cms-date="true" id="fragment-datetime" name="page[fragments_attributes][123][datetime]" type="text" value="1981-10-04 12:34:56"/>
+        </div>
+      </div>
+    HTML
+    assert_xml_equal expected, actual
+  end
+
+  def test_fragment_field_for_datetime_with_content
+    tag = ComfortableMexicanSofa::Content::Tag::Datetime.new(context: @page, params: ["datetime"])
+    actual = @builder.fragment_field(tag, 123)
+    expected = <<~HTML
+      <div class="form-group row">
+        <label class="renderable-true col-form-label col-sm-2 text-sm-right" for="fragment-datetime">Datetime</label>
+        <div class="col-sm-10">
+          <input autocomplete="off" name="page[fragments_attributes][123][identifier]" type="hidden" value="datetime"/>
+          <input autocomplete="off" name="page[fragments_attributes][123][tag]" type="hidden" value="datetime"/>
+          <input class="form-control" data-cms-datetime="true" id="fragment-datetime" name="page[fragments_attributes][123][datetime]" type="text" value="1981-10-04 12:34:56"/>
+        </div>
+      </div>
+    HTML
+    assert_xml_equal expected, actual
+  end
+
   def test_fragment_field_for_file
     tag = ComfortableMexicanSofa::Content::Tag::File.new(context: @page, params: ["test"])
     actual = @builder.fragment_field(tag, 123)
