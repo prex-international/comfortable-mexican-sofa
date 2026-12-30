@@ -198,8 +198,12 @@ class ContentParamsParserTest < ActiveSupport::TestCase
     assert_equal ["100x100"], PARSER.new("100x100").params
   end
 
-  # A leading integer is consumed as a number, so a following ".", "/" or "-"
-  # is rejected. Use quotes to pass such values as strings.
+  # FIXME [#13914]: the next four tests document a known regression, not the
+  # intended behaviour. IDENTIFIER allows values like "1.5", "2024/photo.jpg" and
+  # "123-abc", and they were parsed as strings until INTEGER was added (1d4912e2).
+  # INTEGER is scanned first and consumes the leading digits, so the following
+  # ".", "/" or "-" is rejected. Quoting the value is a workaround.
+  # When the parser is fixed these tests must expect the string values instead.
   def test_params_decimal_number_raises_error
     error = assert_raises(PARSER::Error) { PARSER.new("1.5").params }
     assert_equal "Unexpected char: .", error.message
